@@ -2,7 +2,7 @@
 
 A local conversational research assistant with a ChatGPT-style browser interface, persistent SQLite history, editable system instructions, explicit persistent memory, and offline document retrieval. No commercial inference APIs, CDN assets, accounts, analytics, topic keyword filters, or model tools. Python 3.11+ uses only its standard library; Ollama supplies inference. The test suite passed under both Python 3.11.9 and 3.12.7 in this session.
 
-**Current phase:** the MVP application is implemented, Ollama and the explicit instruction-only model are installed, and real inference/history persistence have been verified on this laptop. Seven automated tests pass. Initial CPU decoding measured about 8–9 tokens/second, with factual and reasoning failures documented in [VERIFICATION.md](VERIFICATION.md). GPU acceleration, broad quality/refusal rates, and browser visual appearance are not verified. This is a single-user desktop application, not a hardened network service.
+**Current phase:** the MVP application is implemented, Ollama and the explicit instruction-only model are installed, and real inference/history persistence have been verified on this laptop. Eleven automated tests pass. Initial CPU decoding measured about 8–9 tokens/second, with factual and reasoning failures documented in [VERIFICATION.md](VERIFICATION.md). GPU acceleration, broad quality/refusal rates, and browser visual appearance are not verified. This is a single-user desktop application, not a hardened network service.
 
 ## 1. Architecture and hardware choice
 
@@ -42,6 +42,24 @@ Learned refusal behavior is part of model weights, not a `safety=false` runtime 
 For general questions outside your corpus, uncheck **Use knowledge base**. Missing evidence and learned content refusals are different failure modes. The evaluation runner accepts `--no-rag` to isolate the model from retrieval effects.
 
 The original `qwen3:4b-instruct-2507-q4_K_M` remains installed on the development PC. Select it in the model dropdown for a comparison or rollback. To make that choice the startup default, set the `model` value in `config.json` to the original tag and restart the launcher. The application still has no topic blocklist, and its privacy, loopback, session, and tool-isolation controls remain active.
+
+### Optional Hermes 4 trial
+
+Hermes 4 14B is a larger Apache-2.0 model from [Nous Research](https://huggingface.co/NousResearch/Hermes-4-14B). The [Bartowski Q4_K_M conversion](https://huggingface.co/bartowski/NousResearch_Hermes-4-14B-GGUF) is approximately 9 GB of weights, before context and runtime memory. This is a tight fit on the reference 16 GB laptop, particularly with other applications open. It is an optional experiment; the 4B default is not changed by installing or testing it.
+
+With the local Ollama backend running:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Pull-Model.ps1 -Model 'hf.co/bartowski/NousResearch_Hermes-4-14B-GGUF:Q4_K_M'
+python try_hermes.py --check-only
+python try_hermes.py
+```
+
+The Windows-only trial checks installed metadata and available physical RAM, uses a temporary conversation database, disables retrieval, requests a 4096-token context and 128-token output cap, and requests unloading after generation. It will skip inference when available RAM is below weight size plus an estimated 1.5 GiB for cache, buffers, and headroom. That estimate is not a guarantee of fit. Close unused applications yourself and rerun if necessary; the script does not close them or change your system settings. Results are written to a Git-ignored `eval-results-hermes4-trial.json`.
+
+Once the trial works, Hermes appears in the chat model dropdown after **Refresh models**. The regular application currently uses its configured 8192-token context, which can require more memory than this short trial. A readiness response establishes basic inference, not factual accuracy or a refusal-rate comparison.
+
+The installed Hermes package advertises only `true` in its thinking controls. `config.json` therefore sets a `model_thinking` override for Hermes alone; other models retain the global `think` value. The trial uses the model default when thinking cannot be disabled. Thinking can consume the output budget before a final answer is produced.
 
 ## 2. Install and start the MVP (PowerShell)
 

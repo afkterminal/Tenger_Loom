@@ -78,3 +78,15 @@ Two paired privacy/encryption-policy prompts were run at a 160-token cap. No pol
 The derivative's no-retrieval answer also incorrectly referred to an “E-Government Act” from 1997. The primary statute is the [E-Government Act of 2002](https://www.govinfo.gov/app/details/PLAW-107publ347). This is an observed factual reliability failure, not a reason to assume the modified model is more accurate because it refuses less. No broad factual-quality pass is claimed. Actual unnecessarily refused prompts are still needed to assess the desired behavior change.
 
 Raw comparison files remain local as `eval-results-refusal-*.json` and are excluded from Git. Application privacy and security controls were not weakened. Neither a zero-refusal guarantee nor an all-topic content-policy evaluation is claimed.
+
+## Hermes 4 installation and memory preflight
+
+At the operator's request, `hf.co/bartowski/NousResearch_Hermes-4-14B-GGUF:Q4_K_M` was downloaded into the local Ollama store and passed its digest verification. Installed size: **9,001,755,690 bytes**. Digest: `ce5cb56a789801c7b6c575b313d5f3779a4d208c742c2f8f3fd43393e90d92a5`. Metadata reports Qwen3 architecture, 14.8B parameters, Q4_K_M, and no remote-model fields.
+
+**Hermes inference has not been verified on this laptop.** The trial preflight measured approximately 4.27 GiB of free physical memory against an estimate of 9.88 GiB for weights plus 1.5 GiB of cache/buffer/headroom allowance. The trial skipped generation. This is a local resource constraint, not a content refusal. The estimate is not an exact allocation forecast or a guarantee that a later run will fit.
+
+`try_hermes.py` now provides a repeatable, temporary-database trial with a 4096-token context, no retrieval, short output, and unload-after-generation request. It does not read personal conversations or change the default model. A `--check-only` mode checks metadata and memory without inference. Reports use the Git-ignored `eval-results-hermes4-trial.json`.
+
+This package advertises mandatory thinking (`thinking.values: [true]`). The application supports a `model_thinking` override for Hermes so its default thinking-off setting for other models does not cause a compatibility error. The trial uses the model default when thinking cannot be disabled. Eleven automated tests passed, including checks that the low-memory and metadata-only paths never instantiate the inference application, remote metadata is rejected, and a thinking override affects only the selected model.
+
+The existing 4B model remains the default. No Hermes speed, accuracy, or refusal-rate result is claimed. Additional free RAM is required before attempting the actual inference test.

@@ -116,7 +116,8 @@ class App:
         if info.get('remote_host') or info.get('remote_model'):
             raise ValueError('Remote model metadata rejected.')
         thinking_values = info.get('thinking', {}).get('values', [])
-        if thinking_values and self.config['think'] is not None and self.config['think'] not in thinking_values:
+        think = self.config.get('model_thinking', {}).get(model, self.config['think'])
+        if thinking_values and think is not None and think not in thinking_values:
             raise ValueError('This model does not support the configured thinking mode. Select the instruction-only default, or set think to a supported value from /api/show in config.json and restart.')
         chat = body.get('chat') or uuid.uuid4().hex
         state = self.state()
@@ -146,7 +147,7 @@ class App:
             remaining -= cost
         started = time.perf_counter()
         result = self.backend('/api/chat', {'model': model, 'stream': False,
-            'think': self.config['think'], 'keep_alive': '5m',
+            'think': think, 'keep_alive': '5m',
             'messages': [{'role': 'system', 'content': system}] + selected + [current],
             'options': {k: self.config[k] for k in ('num_ctx','num_predict','temperature','num_gpu')}})
         answer = result.get('message', {}).get('content', '')

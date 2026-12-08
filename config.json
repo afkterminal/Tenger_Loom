@@ -5,5 +5,8 @@
   "temperature": 0.6,
   "num_gpu": 0,
   "think": false,
+  "model_thinking": {
+    "hf.co/bartowski/NousResearch_Hermes-4-14B-GGUF:Q4_K_M": true
+  },
   "port": 8765
 }

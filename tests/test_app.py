@@ -74,6 +74,22 @@ class AppTests(unittest.TestCase):
             self.app.chat({'content':'Hello'})
         self.assertFalse(any(p == '/api/chat' for p,_ in self.fake.calls))
 
+    def test_thinking_override_only_applies_to_selected_model(self):
+        hermes='hf.co/bartowski/NousResearch_Hermes-4-14B-GGUF:Q4_K_M'
+        def backend(path,payload=None):
+            if path=='/api/tags':
+                return {'models':[{'name':hermes,'digest':'hermes-test-digest'}]}
+            if path=='/api/show':
+                return {'thinking':{'values':[True]}}
+            return self.fake(path,payload)
+        self.app.backend=backend
+        self.app.config['model_thinking']={hermes:True}
+        self.app.chat({'model':hermes,'content':'Hello','rag':False})
+        self.assertIs(True,self.fake.calls[-1][1]['think'])
+        self.app.backend=self.fake
+        self.app.chat({'content':'Hello','rag':False})
+        self.assertIs(False,self.fake.calls[-1][1]['think'])
+
     def test_retrieval_and_injection_boundary(self):
         sources = self.app.retrieve('onion services rendezvous')
         self.assertTrue(any(s['source'] == 'tor-and-onion.md' for s in sources))
