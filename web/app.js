@@ -28,7 +28,7 @@ async function models(preferred) {
   $('model').replaceChildren();
   for (const m of list.models.filter(m => !m.name.toLowerCase().includes('cloud') && !m.remote_host)) { const o = document.createElement('option'); o.value = m.name; o.textContent = m.name; $('model').append(o); }
   if ([...$('model').options].some(o => o.value === prior)) $('model').value = prior;
-  status($('model').options.length ? 'Ready · local models available' : 'No local models. Run ollama pull qwen3:4b-instruct-2507-q4_K_M, then refresh.');
+  status($('model').options.length ? 'Ready · local models available' : 'No local models. Run scripts/Pull-Model.ps1, then refresh.');
 }
 $('form').onsubmit = async event => {
   event.preventDefault(); if (busy || !$('input').value.trim()) return;

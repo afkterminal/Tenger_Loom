@@ -1,6 +1,10 @@
-param([string]$Model = 'qwen3:4b-instruct-2507-q4_K_M')
+param([string]$Model = '')
 $ErrorActionPreference = 'Stop'
-if ($Model -notmatch '^[a-zA-Z0-9_.:-]+$' -or $Model -match 'cloud') { throw 'Use an official local model tag, such as qwen3:1.7b.' }
+if (-not $Model) {
+    $configPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'config.json'
+    $Model = (Get-Content -Raw -LiteralPath $configPath | ConvertFrom-Json).model
+}
+if ($Model -notmatch '^[a-zA-Z0-9][a-zA-Z0-9_.-]*(/[a-zA-Z0-9][a-zA-Z0-9_.-]*)*(:[a-zA-Z0-9][a-zA-Z0-9_.-]*)?$' -or $Model -match 'cloud') { throw 'Use a local model tag, optionally including its publisher namespace.' }
 $env:OLLAMA_HOST = '127.0.0.1:11434'
 $env:OLLAMA_NO_CLOUD = '1'
 $ollamaCommand = Get-Command ollama -ErrorAction SilentlyContinue

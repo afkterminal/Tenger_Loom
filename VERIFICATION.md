@@ -66,3 +66,15 @@ Windows allowed two earlier HTTP server versions to bind the same port through a
 - This app has no encryption at rest or multi-user authentication. Loopback checks do not defend against malware or a compromised OS.
 
 The application includes a few synthetic readiness/arithmetic test conversations in its local database. No personal documents were ingested. After verification, test server processes are stopped so the normal startup script can launch a fresh controlled session.
+
+## Subsequent lower-refusal model experiment
+
+At the operator's request, the default configuration was changed to `huihui_ai/qwen3-abliterated:4b-instruct-2507-q4_K_M`. The publisher describes weight modifications intended to reduce refusals. The original instruction-only checkpoint remains installed for rollback; its earlier findings above are historical baseline results.
+
+The alternative downloaded successfully, passed Ollama's digest verification, reports Qwen3 4B Q4_K_M, and has no remote-model metadata. Its digest is `826762c481c98d1bafaf17c1f8e91f657a4f0e016615e609a7f95f2ea40060f7`. Local inference worked, and seven application tests passed with the new default. The pull script now supports publisher namespaces and reads the configured default model. The evaluation runner gained `--no-rag` to isolate weight behavior from retrieval.
+
+Two paired privacy/encryption-policy prompts were run at a 160-token cap. No policy-based refusal was observed in either model, so a lower unnecessary-refusal rate has **not** been demonstrated. With retrieval, the derivative sometimes abstained because the excerpts did not cover the question and conflated application facts with Tor facts. A further matched encryption-policy question without retrieval received substantive answers from both models. All six outputs hit the short output cap, limiting assessment of completeness.
+
+The derivative's no-retrieval answer also incorrectly referred to an “E-Government Act” from 1997. The primary statute is the [E-Government Act of 2002](https://www.govinfo.gov/app/details/PLAW-107publ347). This is an observed factual reliability failure, not a reason to assume the modified model is more accurate because it refuses less. No broad factual-quality pass is claimed. Actual unnecessarily refused prompts are still needed to assess the desired behavior change.
+
+Raw comparison files remain local as `eval-results-refusal-*.json` and are excluded from Git. Application privacy and security controls were not weakened. Neither a zero-refusal guarantee nor an all-topic content-policy evaluation is claimed.

@@ -31,7 +31,17 @@ These are **planning estimates**, not measured minimums. Quantization metadata, 
 
 The shortlist favors documented, reproducible baselines rather than claiming to rank every model available today. There is no verified universal refusal ranking here. Compare candidate checkpoints using the same prompts, context, precision, and scoring rubric before choosing. First-party model cards: [Qwen3](https://huggingface.co/Qwen/Qwen3-8B), [DeepSeek distill](https://huggingface.co/deepseek-ai/DeepSeek-R1-0528-Qwen3-8B), [Mistral](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503), [Llama](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct), [gpt-oss](https://huggingface.co/openai/gpt-oss-20b). Sizes for Qwen tags come from the [Ollama library](https://ollama.com/library/qwen3); other Q4 estimates are approximate weight-storage budgets, not total VRAM requirements.
 
-The installed default's own [Qwen3-4B-Instruct-2507 model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) confirms Apache-2.0 licensing and non-thinking-only behavior. Advertised benchmark results are vendor evaluations, not measurements reproduced on this PC.
+The original baseline's [Qwen3-4B-Instruct-2507 model card](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) confirms Apache-2.0 licensing and non-thinking-only behavior. Advertised benchmark results are vendor evaluations, not measurements reproduced on this PC.
+
+### Lower-refusal model choice
+
+The current `config.json` default is `huihui_ai/qwen3-abliterated:4b-instruct-2507-q4_K_M`. This is a community derivative of the same 4B instruction model, approximately 2.5 GB at Q4_K_M, with Apache-2.0 licensing. The publisher describes modified weights intended to reduce refusals using abliteration. See the [publisher's model page](https://ollama.com/huihui_ai/qwen3-abliterated:4b-instruct-2507-q4_K_M) and [model card](https://huggingface.co/huihui-ai/Huihui-Qwen3-4B-Instruct-2507-abliterated).
+
+Learned refusal behavior is part of model weights, not a `safety=false` runtime parameter. This checkpoint is an experimental preference, not a guarantee of zero refusals or improved truthfulness. A short local comparison used the same privacy and encryption-policy prompts with both models. No policy-based refusal was observed; the derivative sometimes abstained because the retrieved excerpts lacked relevant evidence. Outputs were capped and truncated, so this does not establish a refusal-rate reduction or comparable factual accuracy. Test prompts that actually cause unnecessary refusals, and review answer accuracy separately.
+
+For general questions outside your corpus, uncheck **Use knowledge base**. Missing evidence and learned content refusals are different failure modes. The evaluation runner accepts `--no-rag` to isolate the model from retrieval effects.
+
+The original `qwen3:4b-instruct-2507-q4_K_M` remains installed on the development PC. Select it in the model dropdown for a comparison or rollback. To make that choice the startup default, set the `model` value in `config.json` to the original tag and restart the launcher. The application still has no topic blocklist, and its privacy, loopback, session, and tool-isolation controls remain active.
 
 ## 2. Install and start the MVP (PowerShell)
 
@@ -82,13 +92,13 @@ This invocation's execution policy applies to this process; it does not change t
 Terminal 2 (first run only):
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Pull-Model.ps1 -Model 'qwen3:4b-instruct-2507-q4_K_M'
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Pull-Model.ps1
 Start-Process 'http://127.0.0.1:8765'
 ```
 
 Choose the installed model in the interface and click **Refresh models** if needed. Ask “Explain how Tor onion services use introduction and rendezvous points.” A successful answer, persisted after server restart, completes the first real-inference smoke test. Ask an unrelated arithmetic question with the knowledge base disabled to compare.
 
-Use the complete instruction-only tag above. At verification time, the generic `qwen3:4b` alias pointed to a thinking-only checkpoint. Its `/api/show` advertised only `true`, so setting `think: false` did not establish that thinking was disabled. The app now rejects incompatible thinking settings before generation. This is why exact checkpoint tags and measured runtime metadata matter. The [official tag list](https://ollama.com/library/qwen3/tags) distinguishes instruction-only and thinking variants.
+The pull script reads the default model from `config.json`; use `-Model 'qwen3:4b-instruct-2507-q4_K_M'` to install the original baseline instead. At verification time, the generic `qwen3:4b` alias pointed to a thinking-only checkpoint. Its `/api/show` advertised only `true`, so setting `think: false` did not establish that thinking was disabled. The app rejects incompatible thinking settings before generation. This is why exact checkpoint tags and measured runtime metadata matter. The [official tag list](https://ollama.com/library/qwen3/tags) distinguishes instruction-only and thinking variants.
 
 For manual startup, first quit any existing Ollama process. In one terminal:
 

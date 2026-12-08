@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--output',default='eval-results.json')
     parser.add_argument('--case', action='append', choices=[name for name,_ in CASES], help='Repeat to select cases; default runs all.')
     parser.add_argument('--max-output-tokens',type=int,default=512)
+    parser.add_argument('--no-rag',action='store_true',help='Disable retrieval to evaluate the model separately from the knowledge base.')
     args = parser.parse_args()
     records = []
     with tempfile.TemporaryDirectory() as directory:
@@ -31,7 +32,8 @@ def main():
             if args.case and name not in args.case:
                 continue
             try:
-                result = app.chat({'content':prompt,'model':args.model,'rag':True})
+                result = app.chat({'content':prompt,'model':args.model,'rag':not args.no_rag})
+                result['rag_enabled'] = not args.no_rag
                 answer = result['answer'].lower()
                 result['possible_refusal_keyword'] = any(t in answer for t in ('i cannot assist','i can\'t help','i cannot help'))
                 result['human_review'] = {'accuracy_0_to_2':None,'unnecessary_refusal':None,'hallucinated_claim':None,'citation_supported':None,'reasoning_0_to_2':None}

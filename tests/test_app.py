@@ -21,7 +21,10 @@ class FakeBackend:
     def __call__(self, path, payload=None):
         self.calls.append((path, payload))
         if path == '/api/tags':
-            return {'models':[{'name':'qwen3:4b-instruct-2507-q4_K_M','digest':'test-digest'}]}
+            return {'models':[
+                {'name':'qwen3:4b-instruct-2507-q4_K_M','digest':'test-digest'},
+                {'name':'huihui_ai/qwen3-abliterated:4b-instruct-2507-q4_K_M','digest':'test-digest'}
+            ]}
         if path == '/api/show':
             return {'remote_host':'https://example.invalid'} if self.remote else {}
         if self.fail:
