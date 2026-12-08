@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+*.sqlite3*
+eval-results*.json
+tools/OllamaSetup.exe
+runtime-verification.json
+launcher-test*.json
+*.log
+.env
+.env.*
+.aws/
+.codex/
+.agents/

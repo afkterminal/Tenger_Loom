@@ -1,0 +1,9 @@
+{
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "num_ctx": 8192,
+  "num_predict": 1536,
+  "temperature": 0.6,
+  "num_gpu": 0,
+  "think": false,
+  "port": 8765
+}

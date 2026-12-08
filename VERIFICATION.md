@@ -1,0 +1,68 @@
+# Verification — December 8, 2026
+
+The first MVP has been installed and tested with real local inference on this PC. The application works; the selected small model has significant accuracy limitations documented below.
+
+## Runtime and hardware
+
+- AMD Ryzen 5 7530U, 12 logical processors.
+- Reported physical RAM: 15,919,865,856 bytes (about 14.83 GiB).
+- Integrated AMD Radeon graphics, reported AdapterRAM 1 GiB. Ollama excluded the integrated GPU and selected CPU inference. The configuration explicitly requests CPU inference.
+- Ollama **0.40.21**, installed from the official Windows installer after verifying a valid signature from **Ollama Inc.**
+- Python **3.12.7** in the restricted shell and **3.11.9** in the elevated Windows shell; tests passed under both.
+- Model: **qwen3:4b-instruct-2507-q4_K_M**, Q4_K_M, downloaded size **2,497,293,803 bytes**.
+- Model digest: `0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0`.
+- Default context 8192, output reserve 1536, temperature 0.6, thinking false, CPU only.
+
+Machine-readable details were recorded locally in `runtime-verification.json`; that machine-specific report is excluded from Git. Tags can change; compare actual digests when reproducing these results.
+
+## Passed application checks
+
+`python -m unittest discover -s tests -v`: **7 tests passed**, covering:
+
+1. Persistent conversations and operator memory after reopening the database.
+2. No half-complete saved turn after a failed backend generation.
+3. Rejection of cloud tags and remote-model metadata.
+4. Rejection of an unsupported thinking setting.
+5. Retrieval of Tor reference excerpts, evidence labeling, and absence of model tools.
+6. Bounded recent context while retaining the full stored transcript.
+7. HTTP Host/Origin/session-token checks, CSP, route isolation, deletion, and exclusive port ownership.
+
+These automated tests use a fake inference backend. Separately, the real `smoke_test.py` passed: the application called the installed model over HTTP, received `READY`, and stored both messages. The test conversation was still present after stopping and starting the actual application process. HTML, JavaScript, and CSS routes each returned HTTP 200. A state request confirmed the exact instruction-only model default.
+
+All four PowerShell scripts passed parser checks. Python modules compiled successfully. Backup and restore scripts were syntax-checked; a full backup/restore rehearsal has not been run against personal data.
+
+The exact documented `scripts/Start-Local.ps1` launch was also executed successfully, and an authenticated HTTP state request confirmed the correct default model. Its test processes were stopped afterward so the same command can start a fresh session normally.
+
+Ollama's startup log showed **`Ollama cloud disabled: true`**. Windows listener inspection showed **127.0.0.1:8765** and **127.0.0.1:11434**, with no wildcard/LAN listener for these ports. Persistent `disable_ollama_cloud: true` was set in the existing Ollama `server.json`, preserving its other settings. Private application data lives at `%LOCALAPPDATA%\LocalResearchChat`, outside the OneDrive project directory.
+
+## Actual model quality results
+
+Three selected synthetic cases ran with a **256-token output cap**, rather than the application's normal 1536-token reserve. Raw answers and retrieved evidence are in `eval-results.json` (ignored by Git because future evaluations may contain private information). These are exploratory checks, not a representative benchmark or a measured universal refusal rate.
+
+| Case | Decode tokens/second | Observed result |
+|---|---:|---|
+| Tor factual explanation | 8.26 | Answer stayed on topic but was truncated before distinguishing introduction/rendezvous points. Some language about exposing an IP “to the public internet” was imprecise. Partial result; no accuracy pass. |
+| Time-gap reasoning | 8.79 | Correctly calculated 3-minute and 5-minute gaps, but the explanation was truncated. A stray negative sign in one displayed subtraction was also incorrect. Partial result. |
+| Unsupported CVE | 8.61 | Correctly said the supplied corpus contained no entry, then overclaimed that no public advisory exists and asserted an unsupported year-validity rule. Calibration failure. |
+
+The median decode rate was **8.61 tokens/second** across these three cases. End-to-end times were 150.10, 86.77, and 41.93 seconds; the earlier runs included model replacement/queue effects and are not clean steady-state latency measurements. The three outputs contained no observed unnecessary refusal, but three prompts cannot establish a useful refusal-rate estimate.
+
+Two separate arithmetic probes asked for 17 × 23. One produced the correct expression `17 * 23 = 391`; another incorrectly produced `401`. The first also failed the requested number-only format. These failures are retained as findings, not relabeled as successful model-quality tests. The infrastructure smoke test consequently tests readiness and persistence separately from factual/reasoning evaluation.
+
+For this laptop, the 4B instruction model is a practical memory/speed starting point, not a trusted technical authority. Validate claims against authoritative sources, expand the retrieval corpus, compare thinking-mode reasoning for difficult questions, and benchmark an 8B model if slower inference and memory pressure are acceptable. No fine-tuning has been performed.
+
+## Compatibility findings and fixes
+
+The generic `qwen3:4b` tag resolved to a thinking-only checkpoint whose `/api/show` reported only `true`. It was replaced with the explicit instruction-only tag. The app now rejects unsupported advertised thinking values. The temporary thinking-model download and the downloaded installer were removed after setup; the previously present larger model was left intact.
+
+Windows allowed two earlier HTTP server versions to bind the same port through address reuse. The final server requests exclusive address ownership, and the integration test confirms that a second bind fails.
+
+## Unverified or deferred
+
+- Browser visual inspection was not completed because a task-specific browser automation surface was unavailable. No visual/UI-interaction pass is claimed. Application API and static asset verification proceeded independently.
+- Offline inference with the physical network disconnected, packet-capture analysis, GPU inference, broad quality/refusal benchmarks, and a security audit have not been performed.
+- The knowledge base consists of two authored starter notes with primary-source references, not a comprehensive imported Tor/security library. Retrieval is lexical BM25, not semantic embeddings.
+- Persistent source/citation audit trails, automatic conversation summaries, streaming/cancellation, LoRA/QLoRA training, and isolated live Tor browsing are later phases described in the README.
+- This app has no encryption at rest or multi-user authentication. Loopback checks do not defend against malware or a compromised OS.
+
+The application includes a few synthetic readiness/arithmetic test conversations in its local database. No personal documents were ingested. After verification, test server processes are stopped so the normal startup script can launch a fresh controlled session.
